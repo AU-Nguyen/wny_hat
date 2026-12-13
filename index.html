@@ -60,7 +60,7 @@ button{cursor:pointer}
 .demo{font-size:var(--t-small);color:var(--err);padding:calc(var(--line)/2) var(--edge) 0}
 header.top{padding-block:var(--line) calc(var(--line)*2)}
 header.top .logo{height:30px;width:auto;display:block;color:var(--ink)}
-.who{color:var(--mute);align-self:end}
+.who{color:var(--acc);font-size:var(--t-small);align-self:end}
 @media(max-width:720px){.who{margin-top:10px}} /* phones: keep "Ordering as" off the wordmark */
 </style>
 <div class="demo" id="demo" hidden>Preview mode: orders are not sent anywhere. Try the code DEMO.</div>
@@ -226,7 +226,7 @@ footer.colophon .t{border-top:var(--rule) solid var(--acc);padding-top:calc(var(
 <style>
 /* Type roles. Caslon does everything, buttons included (small caps). Geist appears only in the index marks (the 1-4 numbers) and the code field. */
 /* Small caps: the one recipe, used everywhere. Change it here (or --t-sc / --track up top). */
-.sc,.k,.lbl,.who,.views button,.f label>span:first-child,.panel h2,#details h2,#done h2,.entry h3 .k,.btn,#priceTag,.tag{font-family:var(--serif);font-variant-caps:normal;text-transform:uppercase;letter-spacing:var(--track);font-size:var(--t-sc);font-weight:400}
+.sc,.k,.lbl,.views button,.f label>span:first-child,.panel h2,#details h2,#done h2,.entry h3 .k,.btn,#priceTag,.tag{font-family:var(--serif);font-variant-caps:normal;text-transform:uppercase;letter-spacing:var(--track);font-size:var(--t-sc);font-weight:400}
 .codebox input{font-family:var(--sans);text-transform:uppercase;letter-spacing:var(--track-sans)} /* the code field: Geist, in capitals */
 .btn{padding:12px 18px}
 #priceTag{font-size:14px} /* price: bigger than the other small caps; try 18px */
