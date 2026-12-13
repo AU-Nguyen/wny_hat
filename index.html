@@ -172,8 +172,11 @@ body:has(#gate:not([hidden])) footer.colophon .t{margin:0 auto;text-align:center
 <style>
 #details h2,#done h2{line-height:1.15;margin-bottom:var(--line)}
 #details .t,#done .t{max-width:30em;padding-bottom:calc(var(--line)*3)}
-.sum{display:grid;grid-template-columns:150px minmax(0,1fr);gap:var(--line);align-items:center;margin-block:calc(var(--line)*2) calc(var(--line)*2.5)} /* air: no hairlines */
-.sum svg{width:100%;height:auto}
+.sum{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--line);align-items:center;margin-block:calc(var(--line)*2) calc(var(--line)*2.5)} /* views on top, color list below */ /* air: no hairlines */
+.sum svg{width:100%;height:auto;display:block}
+.sumviews{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.4fr);gap:var(--line);align-items:end} /* all three views, same height */
+.sumviews figure{margin:0}
+.sumviews figcaption{margin-top:6px;font-size:var(--t-small);color:var(--mute)}
 .sum ul{list-style:none;margin:0;padding:0;font-size:var(--t-small)}
 .sum li{display:grid;grid-template-columns:auto 1fr;column-gap:8px} /* swatch hangs; text wraps under itself */
 .sum li i{display:block;width:.75em;height:.75em;margin-top:.35em;border:var(--rule) solid rgba(0,0,0,.18)}
@@ -183,7 +186,7 @@ form.f{display:grid;gap:calc(var(--line)*1.5)} /* air */
 .f input,.f textarea{font-size:var(--t-text);padding:4px 0;border:0;border-bottom:var(--rule) solid var(--ink);border-radius:0;background:none;resize:vertical}
 .row{display:flex;gap:var(--line);flex-wrap:wrap;align-items:center;margin-top:calc(var(--line)/2)}
 .ghost{background:none;border:0;padding:0;min-height:44px;font-size:var(--t-small);color:var(--mute);text-decoration:underline;text-underline-offset:3px}
-@media(max-width:520px){.sum{grid-template-columns:110px minmax(0,1fr)}}
+
 </style>
 <section id="details" class="page grid" hidden>
   <div class="m"><span class="tag">order details</span></div>
@@ -374,7 +377,8 @@ function renderAll() { renderControls(); renderPreview(); save(); }
 
 function summary() {
   const li = (k, v, hex) => `<li><i style="background:${hex}"></i>${esc(k)}: ${esc(v)}</li>`;
-  return capSVG("front", st) + `<ul>${li("Cap", st.cap, capBy(st.cap).hex)}${SPOTS.map(p => li(p.id[0].toUpperCase() + p.id.slice(1), st[p.id] + " thread", thrBy(st[p.id]).hex)).join("")}</ul>`;
+  const views = ["left","front","right"].map(v => `<figure>${capSVG(v, st)}<figcaption>${v[0].toUpperCase() + v.slice(1)}</figcaption></figure>`).join("");
+  return `<div class="sumviews">${views}</div><ul>${li("Cap", st.cap, capBy(st.cap).hex)}${SPOTS.map(p => li(p.id[0].toUpperCase() + p.id.slice(1), st[p.id] + " thread", thrBy(st[p.id]).hex)).join("")}</ul>`;
 }
 
 function show(id) {
