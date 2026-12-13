@@ -61,6 +61,7 @@ button{cursor:pointer}
 header.top{padding-block:var(--line) calc(var(--line)*2)}
 header.top .logo{height:30px;width:auto;display:block;color:var(--ink)}
 .who{color:var(--mute);align-self:end}
+@media(max-width:720px){.who{margin-top:10px}} /* phones: keep "Ordering as" off the wordmark */
 </style>
 <div class="demo" id="demo" hidden>Preview mode: orders are not sent anywhere. Try the code DEMO.</div>
 <header class="top page grid">
@@ -86,6 +87,7 @@ body:has(#gate:not([hidden])) footer.colophon .t{margin:0 auto;text-align:center
 .gateart .mark{width:min(340px,70vw);height:auto;display:block;color:var(--mark);transform:translateX(-9%)} /* optical centering: adjust -9% */
 #gate h1{font-size:var(--t-display);line-height:1;letter-spacing:.01em;margin-bottom:calc(var(--line)/2)}
 #gate .codebox input{font-size:14px} /* code field size */
+@media(max-width:720px){#gate .codebox input{font-size:16px}} /* phones: under 16px makes iPhone zoom in on tap and stay zoomed */
 #gate p{color:var(--mute);font-size:var(--t-small);margin-bottom:calc(var(--line)*1.5);max-width:22em} /* matches the colophon line */
 .codebox{display:flex;flex-direction:column;align-items:center;gap:var(--line);width:100%;max-width:18em}
 .codebox label{display:grid;gap:4px;width:100%;justify-items:center}
@@ -132,15 +134,22 @@ body:has(#gate:not([hidden])) footer.colophon .t{margin:0 auto;text-align:center
 .entry{display:grid;grid-template-columns:2.2em minmax(0,1fr);border-top:var(--rule) solid var(--hair);padding:calc(var(--line)*.6) 0 calc(var(--line)*.8)}
 .entry .no{color:var(--mute);padding-top:1px}
 .entry.on .no,.entry.on h3 .k{color:var(--acc)} /* current number and its label turn red together */
-.entry h3{font-size:var(--t-text);display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.entry h3{font-size:var(--t-text);display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:12px;row-gap:2px;align-items:baseline}
 .entry h3 .k::before{content:"( "}.entry h3 .k::after{content:" )"}
 .entry h3 span:not(.k){color:var(--mute);font-size:var(--t-small)}
 .sw{display:flex;flex-direction:column;gap:6px;margin-top:calc(var(--line)/2)}
 .swrow{display:flex;flex-wrap:wrap;gap:6px} /* one color family per row */
 .sw button{width:40px;height:40px;border-radius:0;border:var(--rule) solid rgba(0,0,0,.14);padding:0}
 .sw button[aria-checked=true]{outline:var(--rule) solid var(--ink);outline-offset:3px}
-.entry h3 .val{text-align:right}
+.entry h3 .val{text-align:right;margin-left:auto}
 .tone{display:block;font-size:var(--t-small);color:var(--acc);line-height:1.3;margin-top:2px} /* tone-on-tone note, under the thread name */
+/* Hover, only on devices with a mouse */
+@media (hover:hover){
+  .sw button:hover{outline:var(--rule) solid var(--mute);outline-offset:3px}
+  .sw button[aria-checked=true]:hover{outline-color:var(--ink)}
+  .views button:hover{color:var(--ink)}
+  .ghost:hover{color:var(--acc)}}
+}
 .next{margin-top:var(--line);border-top:var(--rule) solid var(--acc);padding-top:var(--line)}
 @media(max-width:860px){#build{grid-template-columns:1fr}.stage{position:sticky;top:0;z-index:2;padding-top:8px;gap:8px;border-bottom:var(--rule) solid var(--hair)}.stage .big svg{max-height:30vh}.views{max-width:300px;gap:12px}.views svg{display:none}}
 </style>
@@ -166,7 +175,8 @@ body:has(#gate:not([hidden])) footer.colophon .t{margin:0 auto;text-align:center
 .sum{display:grid;grid-template-columns:150px minmax(0,1fr);gap:var(--line);align-items:center;border-block:var(--rule) solid var(--hair);padding-block:var(--line);margin-block:var(--line) calc(var(--line)*1.5)}
 .sum svg{width:100%;height:auto}
 .sum ul{list-style:none;margin:0;padding:0;font-size:var(--t-small)}
-.sum li i{display:inline-block;width:.75em;height:.75em;margin-right:8px;border:var(--rule) solid rgba(0,0,0,.18);vertical-align:-.05em}
+.sum li{display:grid;grid-template-columns:auto 1fr;column-gap:8px} /* swatch hangs; text wraps under itself */
+.sum li i{display:block;width:.75em;height:.75em;margin-top:.35em;border:var(--rule) solid rgba(0,0,0,.18)}
 form.f{display:grid;gap:var(--line)}
 .f label{display:grid;gap:2px}
 .f label small{font-size:var(--t-small);color:var(--mute)}
@@ -195,12 +205,12 @@ form.f{display:grid;gap:var(--line)}
 #done p{max-width:26em}
 </style>
 <section id="done" class="page grid" hidden>
-  <div class="m"><span class="tag">received</span></div>
+  <div class="m"><span class="tag">order received</span></div>
   <div class="t">
-    <h2 id="doneH">Order placed.</h2>
+    <h2 id="doneH">Order in.</h2>
     <div class="sum" id="sum2"></div>
     <p id="doneP"></p>
-    <p class="price" style="margin-top:var(--line)">Your code has now been used. Thank you for repping.</p>
+    <p class="price" style="margin-top:var(--line)">Your code has now been used. Thanks for repping.</p>
   </div>
 </section>
 
@@ -322,7 +332,7 @@ function renderControls() {
   $("#capEntry").classList.toggle("on", st.active === "cap");
   $("#spots").innerHTML = SPOTS.map((p, i) => `<div class="entry spot${st.active === p.id ? " on" : ""}" data-spot="${p.id}">
     <span class="no">${i + 2}</span><div>
-    <h3><span class="k">${esc(p.label.toLowerCase())}</span> <span class="val">${esc(st[p.id])} thread${st.cap === st[p.id] ? `<small class="tone">Same as the cap: tone-on-tone</small>` : ""}</span></h3>
+    <h3><span class="k">${esc(p.label.toLowerCase())}</span> <span class="val"><span class="vname">${esc(st[p.id])} thread</span>${st.cap === st[p.id] ? `<small class="tone">Same as the cap: tone-on-tone</small>` : ""}</span></h3>
     <div class="sw" role="radiogroup" aria-label="${esc(p.label)} thread">${sw(THREAD_ROWS, st[p.id], p.label + " thread")}</div></div></div>`).join("");
 }
 function tint() {
@@ -331,16 +341,16 @@ function tint() {
   const k = .18, m = c.map((v, i) => Math.round(v * k + (+bg[i]) * (1 - k)));
   document.documentElement.style.setProperty("--tint", `rgb(${m.join(",")})`);
 }
-function renderPreview() {
+function renderPreview(s = st) {
   tint();
-  $("#big").innerHTML = capSVG(st.view, st);
-  $("#views").innerHTML = ["left","front","right"].map(v => `<button type="button" aria-pressed="${st.view === v}" data-view="${v}">${capSVG(v, st)}${v === "front" ? "Front" : v === "left" ? "Left" : "Right"}</button>`).join("");
+  $("#big").innerHTML = capSVG(s.view, s);
+  $("#views").innerHTML = ["left","front","right"].map(v => `<button type="button" aria-pressed="${s.view === v}" data-view="${v}">${capSVG(v, s)}${v === "front" ? "Front" : v === "left" ? "Left" : "Right"}</button>`).join("");
 }
 function renderAll() { renderControls(); renderPreview(); save(); }
 
 function summary() {
   const li = (k, v, hex) => `<li><i style="background:${hex}"></i>${esc(k)}: ${esc(v)}</li>`;
-  return capSVG("front", st) + `<ul>${li("Cap", st.cap, capBy(st.cap).hex)}${SPOTS.map(p => li(p.label, st[p.id] + " thread", thrBy(st[p.id]).hex)).join("")}</ul>`;
+  return capSVG("front", st) + `<ul>${li("Cap", st.cap, capBy(st.cap).hex)}${SPOTS.map(p => li(p.id[0].toUpperCase() + p.id.slice(1), st[p.id] + " thread", thrBy(st[p.id]).hex)).join("")}</ul>`;
 }
 
 function show(id) {
@@ -400,6 +410,24 @@ $("#spots").addEventListener("click", e => {
   renderAll();
 });
 $("#views").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st.view = b.dataset.view; st.active = SPOTS.find(p => p.view === st.view).id; renderAll(); } });
+
+// Desktop hover: preview a swatch on the cap (and its name) before clicking; moving off puts it back
+const canHover = matchMedia("(hover:hover)");
+$(".panel").addEventListener("mouseover", e => {
+  if (!canHover.matches) return;
+  const b = e.target.closest(".sw button"); if (!b) return;
+  const t = {...st}, g = b.closest(".spot");
+  if (b.closest("#capEntry")) { t.cap = b.dataset.v; $("#capName").textContent = t.cap; }
+  else if (g) { const id = g.dataset.spot; t[id] = b.dataset.v; t.view = SPOTS.find(p => p.id === id).view; g.querySelector(".vname").textContent = t[id] + " thread"; }
+  renderPreview(t);
+});
+$(".panel").addEventListener("mouseout", e => {
+  if (!canHover.matches || !e.target.closest(".sw button")) return;
+  if (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(".sw button")) return; // moved to another swatch
+  $("#capName").textContent = st.cap;
+  document.querySelectorAll(".spot").forEach(g => g.querySelector(".vname").textContent = st[g.dataset.spot] + " thread");
+  renderPreview();
+});
 
 $("#toDetails").addEventListener("click", () => {
   $("#asWho").textContent = `Ordering as ${who.name}. One cap, $${SITE.price}.`;
