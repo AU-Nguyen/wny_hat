@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hat order</title>
+<meta name="claude:search" content="A small invite-only order page for a custom embroidered dad cap. A visitor enters a personal one-time code, picks the cap color and thread colors for front, left and right embroideries while a drawn cap preview updates, then submits an order to be paid later. Like a product customizer or made-to-order configurator, kept private with single-use invite codes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f2f2f2);--mute:light-dark(#5d5d5d,#a8a8a8);--line:light-dark(#dcdcdc,#333);--acc:#d6332a;--field:light-dark(#f4f4f4,#1d1d1d);--cap:#1d1d1f;--mixbase:light-dark(#fff,#121212)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.demo{background:var(--acc);color:#fff;font-size:14px;text-align:center;padding:8px 16px}
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:19px}
+.who{color:var(--mute);font-size:15px}
+</style>
+<div class="demo" id="demo" hidden>Preview mode: orders aren't sent anywhere. Try the code <b>DEMO</b>.</div>
+<header class="top"><div class="wrap"><span class="brand" id="brand">The hat</span><span class="who" id="who"></span></div></header>
+
+<style>
+#gate{background:var(--tint,#eee)}
+#gate .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center;min-height:calc(100vh - 61px);padding-block:40px}
+#gate h1{font-size:clamp(36px,6vw,56px)}
+#gate p{color:var(--mute);max-width:46ch;font-size:17px}
+.gateart svg{width:100%;height:auto;display:block}
+.codebox{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.codebox input{flex:1 1 220px;font-size:20px;letter-spacing:.08em;text-transform:uppercase;padding:12px 14px;border:2px solid var(--ink);background:var(--bg);border-radius:10px}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:12px 22px;font-weight:600;min-height:48px}
+.btn:disabled{opacity:.5;cursor:wait}
+.msg{min-height:1.6em;margin-top:12px;font-weight:600}
+.msg.err{color:var(--acc)}
+@media(max-width:760px){#gate .wrap{grid-template-columns:1fr;min-height:0;gap:16px}.gateart{order:-1;max-width:420px}}
+</style>
+<section id="gate">
+  <div class="wrap">
+    <div>
+      <h1>If you have a code, you know me.</h1>
+      <p>I make these hats for friends. Your code is tied to your name and works for one order. Enter it to design yours.</p>
+      <form class="codebox" id="codeForm" autocomplete="off">
+        <label for="code" class="sr" hidden>Your code</label>
+        <input id="code" name="code" placeholder="XXXX-XXXX" aria-label="Your code" required>
+        <button class="btn" id="codeBtn" type="submit">Unlock</button>
+      </form>
+      <div class="msg" id="codeMsg" role="status"></div>
+    </div>
+    <div class="gateart" id="gateArt"></div>
+  </div>
+</section>
+
+<style>
+#build{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:calc(100vh - 61px)}
+.stage{background:var(--tint,#eee);padding:28px 20px;display:flex;flex-direction:column;gap:18px;transition:background .3s}
+.stage .big{flex:1;display:grid;place-items:center}
+.stage .big svg{width:100%;max-width:640px;height:auto}
+.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:520px;margin:0 auto;width:100%}
+.views button{background:var(--bg);border:2px solid transparent;border-radius:12px;padding:6px 6px 4px;font-size:14px;font-weight:600}
+.views button[aria-pressed=true]{border-color:var(--ink)}
+.views svg{width:100%;height:auto;display:block}
+.panel{padding:28px 24px 40px;display:flex;flex-direction:column;gap:26px;max-width:620px}
+.panel h2{font-size:clamp(28px,3.4vw,38px)}
+.price{font-size:17px;color:var(--mute)}
+.price b{color:var(--ink)}
+.grp h3{font-size:17px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.grp h3 span{font-weight:400;color:var(--mute)}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sw button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,0,0,.18);position:relative;padding:0}
+.sw button[aria-checked=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.grp.spot{border-top:1px solid var(--line);padding-top:18px}
+.grp.spot.on h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc);display:inline-block;margin-right:8px;align-self:center;flex:none}
+.grp.spot h3 em{font-style:normal;margin-right:auto}
+.tone{font-size:14px;color:var(--mute);margin-top:6px;min-height:1.2em}
+@media(max-width:860px){#build{grid-template-columns:1fr}.stage{position:sticky;top:0;z-index:2;padding:12px 16px}.stage .big svg{max-height:34vh}.views{max-width:360px}.views button{font-size:13px}}
+</style>
+<section id="build" hidden>
+  <div class="stage" id="stage">
+    <div class="big" id="big"></div>
+    <div class="views" id="views"></div>
+  </div>
+  <div class="panel">
+    <div>
+      <h2 id="hello">Design your hat</h2>
+      <p class="price">Classic unstructured dad cap, three embroideries. <b id="priceTag">$40</b>, paid by Venmo after I confirm. I order in batches, so it won't be instant.</p>
+    </div>
+    <div class="grp"><h3>Cap color <span id="capName"></span></h3><div class="sw" id="capSw" role="radiogroup" aria-label="Cap color"></div></div>
+    <div id="spots"></div>
+    <button class="btn" id="toDetails" type="button">Next: your details</button>
+  </div>
+</section>
+
+<style>
+#details .wrap{max-width:720px;padding-block:36px 60px}
+#details h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
+.sum{display:flex;gap:16px;align-items:center;background:var(--field);border-radius:14px;padding:14px;margin:18px 0 26px}
+.sum svg{width:140px;flex:none;height:auto}
+.sum ul{list-style:none;margin:0;padding:0;font-size:15px}
+.sum li i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;border:1px solid rgba(0,0,0,.2);vertical-align:-1px}
+form.f{display:grid;gap:18px}
+.f label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.f label small{font-weight:400;color:var(--mute)}
+.f input,.f textarea{font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:400}
+.f fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+.f legend{font-weight:600;font-size:15px;margin-bottom:6px}
+.radio{display:flex!important;grid-template-columns:none!important;align-items:center;gap:10px!important;font-weight:400!important;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.radio input{width:20px;height:20px;accent-color:var(--acc)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ghost{background:none;border:1px solid var(--line);border-radius:10px;padding:12px 18px;min-height:48px}
+@media(max-width:520px){.sum{flex-direction:column;align-items:flex-start}}
+</style>
+<section id="details" hidden>
+  <div class="wrap">
+    <h2>Almost done</h2>
+    <p class="price" id="asWho"></p>
+    <div class="sum" id="sum1"></div>
+    <form class="f" id="orderForm" novalidate>
+      <label>Best way to reach you <small>Email or phone, so I can tell you when it's ready</small><input id="contact" required autocomplete="email"></label>
+      <label>Your Venmo handle <small>I'll send you a request, so you don't have to pay first</small><input id="venmo" required placeholder="@your-name" autocomplete="off"></label>
+      <label>Anything else? <small>Optional</small><textarea id="notes" rows="2"></textarea></label>
+      <div class="row"><button class="btn" id="placeBtn" type="submit">Place order · $40</button><button class="ghost" id="back" type="button">Back to design</button></div>
+      <div class="msg err" id="orderMsg" role="status"></div>
+    </form>
+  </div>
+</section>
+
+<style>
+#done{background:var(--tint,#eee)}
+#done .wrap{max-width:720px;padding-block:48px 64px}
+#done h2{font-size:clamp(34px,5vw,52px)}
+#done p{font-size:17px;max-width:52ch}
+#done .sum{background:var(--bg)}
+</style>
+<section id="done" hidden>
+  <div class="wrap">
+    <h2 id="doneH">Order in. Thank you!</h2>
+    <div class="sum" id="sum2"></div>
+    <p id="doneP"></p>
+    <p class="price">Your code has now been used. If you want to change something, just text me.</p>
+  </div>
+</section>
+
+<script>
+{
+// ======= EDIT THESE =======
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbwMxs1lHncYkPsgpYz5XKeSgfS-SJ1kmHNrNPdGpDPrDHqmLWxbgV6oDfiQ-XK-y_33/exec"; // paste your Google Apps Script web app URL here. Empty = preview mode.
+const SITE = { name: "The hat", owner: "Anthony", price: 40 };
+const CAPS = [
+  {name:"Black",hex:"#1d1d1f"},{name:"Navy",hex:"#1f2a44"},{name:"Forest",hex:"#244233"},
+  {name:"Olive",hex:"#5b5f3a"},{name:"Burgundy",hex:"#6b1f2a"},{name:"Khaki",hex:"#c3a77a"},
+  {name:"Stone",hex:"#d9d2c3"},{name:"White",hex:"#f4f4f1"},{name:"Pink",hex:"#e8b4b8"},
+  {name:"Light blue",hex:"#a9c6de"}
+];
+const THREADS = [
+  {name:"White",hex:"#ffffff"},{name:"Black",hex:"#111111"},{name:"Red",hex:"#d6332a"},
+  {name:"Orange",hex:"#ec7a2c"},{name:"Gold",hex:"#e5b53a"},{name:"Kelly green",hex:"#1f9a4b"},
+  {name:"Royal blue",hex:"#2456c9"},{name:"Navy",hex:"#1b2550"},{name:"Lavender",hex:"#b49be0"},
+  {name:"Pink",hex:"#f29bb8"},{name:"Cream",hex:"#efe4c8"},{name:"Silver",hex:"#b9bcc0"}
+];
+// Each design is SVG drawn in a 100x100 box using currentColor. Swap in your own artwork paths.
+const SPOTS = [
+  {id:"front",label:"Front",view:"front",
+   art:'<circle cx="50" cy="50" r="17"/><path d="M50 10v14M50 76v14M10 50h14M76 50h14M22 22l10 10M68 68l10 10M78 22L68 32M32 68L22 78"/>'},
+  {id:"left",label:"Left side",view:"left",
+   art:'<path d="M8 42c14-18 28-18 42 0s28 18 42 0M8 66c14-18 28-18 42 0s28 18 42 0"/>'},
+  {id:"right",label:"Right side",view:"right",
+   art:'<path d="M60 6L28 56h24l-8 38 34-54H54z"/>'}
+];
+// ==========================
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const capBy = n => CAPS.find(c => c.name === n) || CAPS[0];
+const thrBy = n => THREADS.find(c => c.name === n) || THREADS[0];
+const DEMO = !ENDPOINT;
+let st = {cap:"Black", front:"Red", left:"White", right:"White", view:"front"};
+let who = {code:"", name:""};
+let gid = 0;
+
+try { const d = JSON.parse(localStorage.getItem("hatorder.v1") || "null"); if (d) Object.assign(st, d.st || {}), Object.assign(who, d.who || {}); } catch (e) {}
+const save = () => { try { localStorage.setItem("hatorder.v1", JSON.stringify({st, who})); } catch (e) {} };
+
+$("#brand").textContent = SITE.name;
+document.title = SITE.name + " · order";
+$("#priceTag").textContent = "$" + SITE.price;
+$("#placeBtn").textContent = "Place order · $" + SITE.price;
+if (DEMO) $("#demo").hidden = false;
+
+function emb(spot, color, x, y, s) {
+  const a = SPOTS.find(p => p.id === spot).art;
+  return `<g transform="translate(${x} ${y}) scale(${s})" color="${color}" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${a}<g stroke="#fff" stroke-opacity=".28" stroke-width="1.6" stroke-dasharray="2 3">${a}</g></g>`;
+}
+function capSVG(view, s) {
+  const cap = capBy(s.cap).hex, id = "g" + (++gid);
+  const light = ["White","Stone","Pink","Light blue","Khaki"].includes(s.cap);
+  const edge = light ? 'stroke="rgba(0,0,0,.28)" stroke-width="1.5"' : '';
+  const seam = `fill="none" stroke="${light ? "rgba(0,0,0,.22)" : "rgba(255,255,255,.18)"}" stroke-width="1.6" stroke-dasharray="3 3"`;
+  const defs = `<defs><radialGradient id="${id}" cx="${view==="front"?.38:.45}" cy=".22" r=".95"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient></defs>`;
+  if (view === "front") {
+    const crown = "M54 172C54 78 110 34 170 34S286 78 286 172C240 194 100 194 54 172Z";
+    const brim = "M46 170C100 196 240 196 294 170C302 186 250 224 170 224S38 186 46 170Z";
+    return `<svg viewBox="0 0 340 240" role="img" aria-label="Front of the cap">${defs}
+      <path d="${crown}" fill="${cap}" ${edge}/><path d="${crown}" fill="url(#${id})"/>
+      <path d="M170 34V172M170 34C136 62 118 116 116 172M170 34C204 62 222 116 224 172" ${seam}/>
+      ${emb("front", thrBy(s.front).hex, 135, 80, .7)}
+      <path d="${brim}" fill="${cap}" ${edge}/><path d="${brim}" fill="#000" opacity=".2"/>
+      <path d="M60 178C110 200 230 200 280 178" ${seam}/>
+      <circle cx="170" cy="34" r="7" fill="${cap}" ${edge}/></svg>`;
+  }
+  const crown = "M52 176C50 90 104 44 168 44C238 44 270 96 272 176Z";
+  const brim = "M244 168C282 162 322 170 334 184C322 194 280 192 244 184Z";
+  const shell = `<path d="${crown}" fill="${cap}" ${edge}/><path d="${crown}" fill="url(#${id})"/>
+      <path d="M168 44C146 90 136 136 136 176M168 44C206 84 222 132 224 176M52 176C54 160 64 150 82 150" ${seam}/>
+      <circle cx="150" cy="72" r="3" fill="rgba(0,0,0,.35)"/><circle cx="198" cy="74" r="3" fill="rgba(0,0,0,.35)"/>
+      <rect x="60" y="156" width="14" height="10" rx="2" fill="#c9a84a"/>
+      <path d="${brim}" fill="${cap}" ${edge}/><path d="${brim}" fill="#000" opacity=".22"/>
+      <circle cx="168" cy="44" r="6" fill="${cap}" ${edge}/>`;
+  const right = view === "right";
+  return `<svg viewBox="0 0 340 240" role="img" aria-label="${right ? "Right" : "Left"} side of the cap">${defs}
+    <g ${right ? "" : 'transform="translate(340 0) scale(-1 1)"'}>${shell}</g>
+    ${emb(view, thrBy(s[view]).hex, right ? 154 : 138, 92, .48)}</svg>`;
+}
+
+function sw(list, current, label) {
+  return list.map(c => `<button type="button" role="radio" aria-checked="${c.name === current}" aria-label="${label} ${esc(c.name)}" title="${esc(c.name)}" data-v="${esc(c.name)}" style="background:${c.hex}"></button>`).join("");
+}
+function renderControls() {
+  $("#capSw").innerHTML = sw(CAPS, st.cap, "Cap");
+  $("#capName").textContent = st.cap;
+  $("#spots").innerHTML = SPOTS.map(p => `<div class="grp spot${st.view === p.view ? " on" : ""}" data-spot="${p.id}">
+    <h3><em>${esc(p.label)} embroidery</em><span>${esc(st[p.id])} thread</span></h3>
+    <div class="sw" role="radiogroup" aria-label="${esc(p.label)} thread">${sw(THREADS, st[p.id], p.label + " thread")}</div>
+    <div class="tone">${capBy(st.cap).hex.toLowerCase() === thrBy(st[p.id]).hex.toLowerCase() || (st.cap === "White" && st[p.id] === "White") ? "Same as the cap, so this one will be tone-on-tone." : ""}</div></div>`).join("");
+}
+function tint() {
+  const hex = capBy(st.cap).hex, bg = getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [255,255,255];
+  const c = [1,3,5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const k = .18, m = c.map((v, i) => Math.round(v * k + (+bg[i]) * (1 - k)));
+  document.documentElement.style.setProperty("--tint", `rgb(${m.join(",")})`);
+}
+function renderPreview() {
+  tint();
+  $("#big").innerHTML = capSVG(st.view, st);
+  $("#views").innerHTML = ["left","front","right"].map(v => `<button type="button" aria-pressed="${st.view === v}" data-view="${v}">${capSVG(v, st)}${v === "front" ? "Front" : v === "left" ? "Left" : "Right"}</button>`).join("");
+}
+function renderAll() { renderControls(); renderPreview(); save(); }
+
+function summary() {
+  const li = (k, v, hex) => `<li><i style="background:${hex}"></i>${esc(k)}: ${esc(v)}</li>`;
+  return capSVG("front", st) + `<ul>${li("Cap", st.cap, capBy(st.cap).hex)}${SPOTS.map(p => li(p.label, st[p.id] + " thread", thrBy(st[p.id]).hex)).join("")}</ul>`;
+}
+
+function show(id) {
+  for (const s of ["gate","build","details","done"]) $("#" + s).hidden = s !== id;
+  window.scrollTo(0, 0);
+}
+
+async function call(payload) {
+  if (DEMO) {
+    await new Promise(r => setTimeout(r, 500));
+    if (payload.code !== "DEMO") return {ok:false, error:"invalid"};
+    return {ok:true, name:"Demo friend"};
+  }
+  const r = await fetch(ENDPOINT, {method:"POST", body: JSON.stringify(payload)});
+  return r.json();
+}
+const norm = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+$("#gateArt").innerHTML = capSVG("front", st);
+tint();
+
+$("#codeForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const code = norm($("#code").value), msg = $("#codeMsg"), b = $("#codeBtn");
+  msg.className = "msg"; msg.textContent = "";
+  if (!code) return;
+  b.disabled = true; b.textContent = "Checking…";
+  try {
+    const res = await call({action:"verify", code});
+    if (res.ok) {
+      who = {code, name: res.name};
+      unlock();
+    } else {
+      msg.className = "msg err";
+      msg.textContent = res.error === "used"
+        ? `That code has already been used for an order. If that wasn't you, text ${SITE.owner}.`
+        : "That code doesn't match one of mine. Check for typos, or ask me for yours.";
+    }
+  } catch (err) {
+    msg.className = "msg err"; msg.textContent = "Couldn't reach the order desk. Try again in a minute.";
+  }
+  b.disabled = false; b.textContent = "Unlock";
+});
+
+function unlock() {
+  const first = String(who.name).split(" ")[0];
+  $("#who").textContent = "Ordering as " + who.name;
+  $("#hello").textContent = `Hi ${first}, design your hat`;
+  save(); renderAll(); show("build");
+}
+
+$("#capSw").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st.cap = b.dataset.v; renderAll(); } });
+$("#spots").addEventListener("click", e => {
+  const b = e.target.closest("button"), g = e.target.closest(".spot");
+  if (!g) return;
+  const spot = g.dataset.spot;
+  st.view = SPOTS.find(p => p.id === spot).view;
+  if (b) st[spot] = b.dataset.v;
+  renderAll();
+});
+$("#views").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st.view = b.dataset.view; renderAll(); } });
+
+$("#toDetails").addEventListener("click", () => {
+  $("#asWho").textContent = `Ordering as ${who.name}. One hat, $${SITE.price}.`;
+  $("#sum1").innerHTML = summary();
+  show("details");
+});
+$("#back").addEventListener("click", () => show("build"));
+
+$("#orderForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = $("#orderMsg"), b = $("#placeBtn");
+  const o = {
+    cap: st.cap, front: st.front, left: st.left, right: st.right,
+    contact: $("#contact").value.trim(), venmo: $("#venmo").value.trim(),
+    notes: $("#notes").value.trim()
+  };
+  msg.textContent = "";
+  if (!o.contact) { msg.textContent = "Add an email or phone number."; $("#contact").focus(); return; }
+  if (!o.venmo) { msg.textContent = "Add your Venmo handle."; $("#venmo").focus(); return; }
+  b.disabled = true; b.textContent = "Sending…";
+  try {
+    const res = await call({action:"order", code: who.code, order: o});
+    if (res.ok) {
+      $("#sum2").innerHTML = summary();
+      $("#doneH").textContent = `Order in. Thank you, ${String(who.name).split(" ")[0]}!`;
+      $("#doneP").textContent = `I'll order your cap and send a Venmo request to ${o.venmo} for $${SITE.price}. I order caps in batches, so it may take a little while; I'll reach you at ${o.contact} when yours is ready.`;
+      try { localStorage.removeItem("hatorder.v1"); } catch (err) {}
+      show("done");
+    } else {
+      msg.textContent = res.error === "used" ? "This code was already used for an order." : "Something went wrong with your code. Text me and I'll sort it out.";
+    }
+  } catch (err) {
+    msg.textContent = "Couldn't reach the order desk. Your design is saved; try again in a minute.";
+  }
+  b.disabled = false; b.textContent = "Place order · $" + SITE.price;
+});
+
+if (who.code && !DEMO) { /* returning visitor: re-check their code silently */
+  call({action:"verify", code: who.code}).then(r => { if (r.ok) unlock(); }).catch(() => {});
+}
+}
+</script>
+</body>
+</html>
