@@ -95,8 +95,8 @@ header.top .wrap{display:flex;justify-content:space-between;align-items:center;g
   </div>
   <div class="panel">
     <div>
-      <h2 id="hello">Design your cap</h2>
-      <p class="price">Classic unstructured dad cap, three embroideries. <b id="priceTag">$40</b>, paid by Venmo after I confirm. I order in batches, so it won't be instant.</p>
+      <h2 id="hello">Create your colorway</h2>
+      <p class="price">A generic unstructured dad cap with three embroideries. <b id="priceTag">$45</b>. Orders are placed periodically and irregularly.</p>
     </div>
     <div class="grp"><h3>Cap color <span id="capName"></span></h3><div class="sw" id="capSw" role="radiogroup" aria-label="Cap color"></div></div>
     <div id="spots"></div>
@@ -129,8 +129,8 @@ form.f{display:grid;gap:18px}
     <p class="price" id="asWho"></p>
     <div class="sum" id="sum1"></div>
     <form class="f" id="orderForm" novalidate>
-      <label>Best way to reach you <small>Email or phone, so I can tell you when it's ready</small><input id="contact" required autocomplete="email"></label>
-      <label>Your Venmo handle <small>I'll send you a request, so you don't have to pay first</small><input id="venmo" required placeholder="@your-name" autocomplete="off"></label>
+      <label>Contact email <small>You'll receive an email when the cap arrives</small><input id="contact" required autocomplete="email"></label>
+      <label>Your Venmo handle <small>You'll receive a payment request when the cap arrives</small><input id="venmo" required placeholder="@your-name" autocomplete="off"></label>
       <label>Anything else? <small>Optional</small><textarea id="notes" rows="2"></textarea></label>
       <div class="row"><button class="btn" id="placeBtn" type="submit">Place order · $40</button><button class="ghost" id="back" type="button">Back to design</button></div>
       <div class="msg err" id="orderMsg" role="status"></div>
@@ -147,10 +147,10 @@ form.f{display:grid;gap:18px}
 </style>
 <section id="done" hidden>
   <div class="wrap">
-    <h2 id="doneH">Order in. Thank you!</h2>
+    <h2 id="doneH">Order in.</h2>
     <div class="sum" id="sum2"></div>
     <p id="doneP"></p>
-    <p class="price">Your code has now been used. If you want to change something, just text me.</p>
+    <p class="price">Your code has now been used.</p>
   </div>
 </section>
 
