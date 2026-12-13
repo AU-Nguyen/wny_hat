@@ -4,89 +4,145 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cap order</title>
-<meta name="claude:search" content="A small invite-only order page for a custom embroidered dad cap. A visitor enters a personal one-time code, picks the cap color and thread colors for front, left and right embroideries while a drawn cap preview updates, then submits an order to be paid later. Like a product customizer or made-to-order configurator, kept private with single-use invite codes.">
+<meta name="claude:search" content="A small invite-only order page for a custom embroidered dad cap, set like a small-press catalog in a classical serif. A visitor enters a personal one-time code, picks the cap color and thread colors for front, left and right embroideries while a drawn cap preview updates, then submits an order to be paid later. Like a made-to-order configurator kept private with single-use invite codes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Geist:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f2f2f2);--mute:light-dark(#5d5d5d,#a8a8a8);--line:light-dark(#dcdcdc,#333);--acc:#d6332a;--field:light-dark(#f4f4f4,#1d1d1d);--cap:#1d1d1f;--mixbase:light-dark(#fff,#121212)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* ================= STYLE SETTINGS — edit these ================= */
+:root{
+  --paper:#fbfaf7;           /* page */
+  --ink:#1b1a18;             /* text and rules */
+  --mute:#76726b;            /* secondary text */
+  --hair:#d8d4cc;            /* hairline rules */
+  --err:#a3301c;             /* error messages */
+  --acc:#e60000;             /* the one accent (Siglio red): ornaments, labels, current number */
+  --band:#ececea;            /* pale band behind the cap (Blank Forms grey) */
+  --mark:var(--ink);         /* color of the front mark on the code screen */
+  --serif:"Libre Caslon Text", "Adobe Caslon Pro", Caslon, Georgia, serif;   /* matches the Alf Eds. wordmark */
+  --sans:"Geist", "Helvetica Neue", Arial, sans-serif;   /* used only for the 1-4 index numbers and the code field */
+  --t-label:12px;            /* sans labels, set in capitals */
+  --track-sans:.11em;        /* letterspacing on sans capitals */
+  /* classical type scale */
+  --t-small:14px;            /* labels, captions */
+  --t-text:18px;             /* body */
+  --t-head:27px;             /* section heads */
+  --t-display:45px;          /* the IYKYK line */
+  --lead:1.45;                /* line height */
+  --line:calc(var(--t-text) * var(--lead)); /* one line of space: the unit for all spacing */
+  --track:.14em;             /* letterspacing on small caps */
+  --t-sc:11px;               /* small caps: ONE size everywhere (labels, headings, colophon) */
+  --margin:minmax(0,2fr);    /* margin column (numbers, labels) */
+  --main:minmax(0,7fr);      /* text column */
+  --edge:clamp(18px,4vw,56px); /* outer page margin */
+  --rule:1px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#161513;--ink:#ece8df;--mute:#9b968c;--hair:#38352f;--err:#e0735f;--acc:#ff4a3d;--band:#22211e}}
+:root[data-theme=dark]{--paper:#161513;--ink:#ece8df;--mute:#9b968c;--hair:#38352f;--err:#e0735f;--acc:#ff4a3d;--band:#22211e}
+/* =============================================================== */
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font:var(--t-text)/var(--lead) var(--serif);font-variant-numeric:oldstyle-nums proportional-nums;font-kerning:normal;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0;font-weight:400}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+:focus-visible{outline:var(--rule) solid var(--ink);outline-offset:3px}
 [hidden]{display:none!important}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.page{padding:0 var(--edge)}
+.grid{display:grid;grid-template-columns:var(--margin) var(--main);column-gap:var(--line)}
+.grid>.m{grid-column:1}.grid>.t{grid-column:2}
+@media(max-width:720px){.grid{grid-template-columns:minmax(0,1fr)}.grid>.m,.grid>.t{grid-column:1}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.demo{background:var(--acc);color:#fff;font-size:14px;text-align:center;padding:8px 16px}
-header.top{border-bottom:1px solid var(--line)}
-header.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px;flex-wrap:wrap}
-.brand{font-weight:800;font-size:19px}
-.who{color:var(--mute);font-size:15px}
+.demo{font-size:var(--t-small);color:var(--err);padding:calc(var(--line)/2) var(--edge) 0}
+header.top{padding-block:var(--line) calc(var(--line)*2)}
+header.top .logo{height:30px;width:auto;display:block;color:var(--ink)}
+.who{color:var(--mute);align-self:end}
 </style>
-<div class="demo" id="demo" hidden>Preview mode: orders aren't sent anywhere. Try the code <b>DEMO</b>.</div>
-<header class="top"><div class="wrap"><span class="brand" id="brand">The cap</span><span class="who" id="who"></span></div></header>
+<div class="demo" id="demo" hidden>Preview mode: orders are not sent anywhere. Try the code DEMO.</div>
+<header class="top page grid">
+  <div class="m"><svg class="logo" viewBox="0 0 144 40.91" role="img" aria-label="Alf Eds."><path fill="currentColor" d="M29.66,33.84L17.38,0c-1.26,1.65-2.52,3.35-4.25,4.43l.94,1.7L3.36,36.34c-.52,1.53-1.84,2.61-3.36,2.72v1.2h9.5v-1.2c-1.47-.22-4.25-.22-4.25-2.44,0-1.47,3.05-9.2,3.57-11.24h12.55c.68,2.5,3.62,9.77,3.62,11.41,0,2.27-2.83,2.27-4.41,2.27v1.2h13.7v-1.2C31.45,38.61,30.82,37.08,29.66,33.84ZM9.4,23.85L14.86,7.78l5.93,16.07H9.4ZM45.21,39.18v1.08h-10.08v-1.08c2.36-.17,3.04-.17,3.04-3.12V8.29c0-1.42,0-2.78-.73-3.58-.47-.45-1.16-.79-2.26-.85v-.68c2.47-.68,4.83-1.82,7.14-2.61v35.49C42.32,39.01,43,39.01,45.21,39.18ZM54.28,18.57v17.48c0,2.96.69,2.96,3.99,3.13v1.08h-11.55v-1.08c2.73-.17,3.42-.17,3.42-3.13v-17.48h-3.78l.52-2.44h3.26v-2.28c.31-11.81,6.66-13.28,9.45-13.28,2.31,0,5.72,1.13,5.72,4.2,0,1.42-.84,2.44-2.21,2.44-2.73,0-2.2-4.88-5.56-4.88-2.36,0-3.26,2.61-3.26,5.62v8.18h5.57l-.53,2.44H54.28ZM86.23,37.13c-5.56,0-9.29-4.31-9.29-10.27,0-1.08.1-2.16.26-3.24h17.59c-1.21-5.68-5.41-8.52-10.61-8.52-6.51,0-11.23,6.08-11.23,12.89,0,7.67,4.3,12.89,11.39,12.89,5.41,0,9.03-3.75,10.71-9.08l-.89-.29C92.84,34.92,89.64,37.13,86.23,37.13ZM83.66,16.3c3.41,0,4.56,2.78,4.77,6.02h-10.86C78.56,19.19,80.24,16.3,83.66,16.3ZM117.63.57c-2.52.91-4.88,2.16-7.4,3.12v.51c.73,0,1.26.06,1.94.4,1.36.68,1.31,1.99,1.31,3.29v8.97c-1.94-1.02-3.99-1.76-6.09-1.76-7.19,0-11.39,5.63-11.39,13.18,0,6.53,3.62,12.6,10.13,12.6,3.05,0,5.46-1.36,7.25-3.92h.1v3.92l6.88-2.16v-.39l-2.73-.91V.57ZM113.48,35.6c-1.47,1.7-3.41,2.95-5.62,2.95s-7.61-1.76-7.61-11.41c0-4.77,1.52-10.96,6.98-10.96,1.63,0,6.25.97,6.25,8.12V35.6ZM136.51,33.22c0,5.16-4.15,7.66-8.45,7.66-2.37,0-4.62-.51-6.72-1.82v-6.69h.63c.94,3.34,1.99,7.43,5.98,7.43,3.05,0,4.57-1.87,4.57-5.11,0-3.46-3.26-4.54-5.62-6.02-2.94-1.81-5.51-3.18-5.51-7.15,0-4.26,3.62-6.42,7.14-6.42,2.36,0,4.67.91,6.88,1.76v6.02h-.84c-.63-3.4-2.73-6.7-6.25-6.7-2.21,0-3.62,1.71-3.62,4.03C124.7,25.1,136.51,24.93,136.51,33.22ZM137.49,37.68c0-1.7,1.53-3.29,3.17-3.29,1.87,0,3.34,1.48,3.34,3.29,0,1.98-1.81,3.23-3.34,3.23C138.73,40.91,137.49,39.21,137.49,37.68Z"/></svg></div>
+  <p class="t who" id="who"></p>
+  <span id="brand" hidden></span>
+</header>
 
 <style>
-#gate{background:var(--tint,#eee)}
-#gate .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center;min-height:calc(100vh - 61px);padding-block:40px}
-#gate h1{font-size:clamp(36px,6vw,56px)}
-#gate p{color:var(--mute);max-width:46ch;font-size:17px}
-.gateart svg{width:100%;height:auto;display:block}
-.codebox{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
-.codebox input{flex:1 1 220px;font-size:20px;letter-spacing:.08em;text-transform:uppercase;padding:12px 14px;border:2px solid var(--ink);background:var(--bg);border-radius:10px}
-.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:12px 22px;font-weight:600;min-height:48px}
-.btn:disabled{opacity:.5;cursor:wait}
-.msg{min-height:1.6em;margin-top:12px;font-weight:600}
-.msg.err{color:var(--acc)}
-@media(max-width:760px){#gate .wrap{grid-template-columns:1fr;min-height:0;gap:16px}.gateart{order:-1;max-width:420px}}
+/* No italics anywhere on this site: hierarchy comes from small caps (see the Small caps recipe below) */
+em,i:not(:empty),cite,address,var,dfn{font-style:normal}
+
+/* Code screen: one centered column, the front mark first */
+/* hide the header (Alf eds. wordmark) while the code screen is showing */
+body:has(#gate:not([hidden])) header.top{display:none}
+/* center the colophon (red rule and text) on the code screen */
+body:has(#gate:not([hidden])) footer.colophon{display:block}
+body:has(#gate:not([hidden])) footer.colophon .m{display:none}
+body:has(#gate:not([hidden])) footer.colophon .t{margin:0 auto;text-align:center}
+.gatebody{padding-top:calc(var(--line)*2)}
+.gatebody{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:30em;margin:0 auto;min-height:calc(100vh - 220px);justify-content:center;padding-bottom:calc(var(--line)*2)}
+.gateart{width:100%;display:flex;justify-content:center;margin-bottom:calc(var(--line)*1.5)}
+.gateart .mark{width:min(340px,70vw);height:auto;display:block;color:var(--mark);transform:translateX(-9%)} /* optical centering: adjust -9% */
+#gate h1{font-size:var(--t-display);line-height:1;letter-spacing:.01em;margin-bottom:calc(var(--line)/2)}
+#gate .codebox input{font-size:14px} /* code field size */
+#gate p{color:var(--mute);font-size:var(--t-small);margin-bottom:calc(var(--line)*1.5);max-width:22em} /* matches the colophon line */
+.codebox{display:flex;flex-direction:column;align-items:center;gap:var(--line);width:100%;max-width:18em}
+.codebox label{display:grid;gap:4px;width:100%;justify-items:center}
+.codebox input{border:0;border-bottom:var(--rule) solid var(--ink);background:none;padding:4px 0;border-radius:0;width:100%;text-align:center}
+.codebox input::placeholder{color:var(--hair)}
+.btn{background:none;border:var(--rule) solid var(--ink);border-radius:0;padding:8px 18px 10px;min-height:44px;font-size:var(--t-text)}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn:disabled{opacity:.45;cursor:wait}
+.msg{min-height:var(--line);margin-top:calc(var(--line)/2);font-size:var(--t-small)}
+.msg.err{color:var(--err)}
+.tag{color:var(--acc)}
+.orn{display:inline;color:var(--acc);margin-right:.4em;margin-bottom:calc(var(--line)/2)}
+.lbl{font-size:var(--t-small);color:var(--mute)}
+@media(max-width:720px){#gate h1{font-size:calc(var(--t-display)*.8)}.gatebody{min-height:0;padding-top:var(--line)}}
 </style>
-<section id="gate">
-  <div class="wrap">
-    <div>
-      <h1>IYKYK</h1>
-      <p>Your code is tied to your name and works for one cap.</p>
-      <form class="codebox" id="codeForm" autocomplete="off">
-        <label for="code" class="sr" hidden>Your code</label>
-        <input id="code" name="code" placeholder="XXXX-XXXX" aria-label="Your code" required>
-        <button class="btn" id="codeBtn" type="submit">Unlock</button>
-      </form>
-      <div class="msg" id="codeMsg" role="status"></div>
-    </div>
-    <div class="gateart" id="gateArt"></div>
+<section id="gate" class="page">
+  <div class="gatebody">
+    <div class="gateart" id="gateArt"><svg class="mark" viewBox="0 0 144 132.43" role="img" aria-label="Front embroidery"><path fill="currentColor" d="M72.68,57.2c.04.05.08.11.13.15C72.77,57.3,72.72,57.25,72.68,57.2Z"/><path fill="currentColor" d="M139.41,110.28c-2.82-2.22-4.89-5.23-6.47-8.42-2.31-4.64-3.84-9.63-4.95-14.67-.78-4.06-1.48-8.15-1.59-12.29-.24-2.56.12-5.11.06-7.67.05-3.46.63-6.89,1.37-10.26,1.08-3.64,2.45-7.25,4.71-10.32,2.53-3.77,6.25-6.7,10.43-8.44-2.07-2.07-4.31-3.98-6.72-5.65-2.95-1.95-6.05-3.76-9.46-4.74-5.36,3.88-8.61,9.93-10.72,16.06-2.75,7.81-3.61,16.16-3.57,24.39.17,6.45.92,12.87,2.26,19.17.24,1.49.72,2.93.99,4.41-.75-.54-1.28-1.3-1.9-1.97-4.06-4.51-12.66-11.54-20.33-17.26.12-.37.25-.72.38-1.04q3.71-7.91,7.1-15.96c.86-1.86,1.6-3.78,2.45-5.65,1.94-4.55,3.88-9.1,5.98-13.58,1.93-4.03,4.11-8.1,7.47-11.14,1.92-1.74,4.38-2.73,6.87-3.34-1.78-3.17-4.27-5.87-6.79-8.47-1.13-1.33-2.51-2.39-3.71-3.64-3.18-2.85-6.43-5.7-10.17-7.81.32,1.57.47,3.16.66,4.75.05,2.02.03,4.04.02,6.06-.25,2.13-.4,4.27-.86,6.37-.93,5.81-3.23,11.26-5.48,16.65-3.45,7.91-7.05,15.77-11.14,23.37-2.26-3.84-4.03-7.95-5.78-12.04-1.73-4.12-3.24-8.32-4.69-12.54-1.32-4.18-2.76-8.35-3.63-12.65-1.23-5.19-1.28-10.64-.22-15.87.48-2.05.96-4.09,1.62-6.09-6.51,2.76-12.24,7.12-17.09,12.23-2.15,2.38-4.16,4.97-5.45,7.93,4.92,2.68,8.62,7.12,11.47,11.86,2.94,4.76,5.09,9.94,7.01,15.17.37,1.33.88,2.61,1.28,3.93.45,1.29,1.82,4.95,2.61,7.29-2.59-1.98-5.17-4.03-7.58-6-9.66-7.89-16.65-18.86-20.9-30.6-1.06.58-2.08,1.21-3.1,1.84-5.48,3.78-10.21,8.63-13.9,14.16,2.95,2.83,5.67,5.94,7.85,9.41,3.73,5.63,5.99,12.23,6.49,18.96.06,2.13.07,4.25,0,6.37-.32,4-1.13,7.94-2.2,11.8-.91,3.08-2.03,6.09-3.25,9.05q-1.11-3.45-2.41-6.83c-3.09-7.59-6.91-14.95-11.94-21.12-3.92-4.86-8.67-9.23-14.19-10.81-2.21,2.17-3.87,4.98-5.36,7.86-1.19,2.42-2.16,5.01-2.94,7.69,3.82.05,7.74,1.37,11.08,3.9,2.88,1.99,5.28,4.81,7.47,7.75,1.84,2.83,3.28,5.91,4.93,8.94,4.86,8.94,3.44,22.27,2.06,24.6,1.69,2.22,3.65,4.25,5.78,6.06,4.2,3.82,8.89,7.02,13.64,10.12-.3-3.14.08-6.26.2-9.39.49-4.67.89-9.37,1.91-13.96,2.29-9.82,4.86-19.63,5.8-29.7.53-4.08.47-8.2.41-12.31-.18-5.85-1.34-11.64-3.2-17.19.06.11.19.34.26.45.6.4,1.08.94,1.59,1.44,5.81,6.2,11.99,12.06,18.66,17.33.55.44,2.7,1.96,5.42,3.86.34.82.69,2.63.92,3.61.08,1.28.03,2.58.08,3.87.27,4.82.14,9.65.17,14.47.04,2.46-.18,4.91-.21,7.37.04,1.67-.18,3.32-.21,4.99-.01,2.51-.44,4.99-1.04,7.42-1.27,5.01-4.08,9.81-8.51,12.65,5.38,1.26,10.92,1.61,16.43,1.65,2.61.22,5.21-.05,7.81-.03,2.65-.11,5.3-.28,7.89-.84-3.18-2.61-6.3-5.7-7.57-9.72-1.02-2.8-.92-5.84-1.01-8.77-.49-8.22.06-16.46.22-24.68.04-.47-.01-.98.21-1.4-.05-.05-.1-.1-.15-.15l.2.06h0c11.94,8.59,19.17,15.69,24.51,26.78,3.49,7.19,5.37,15.1,5.86,23.06,3.79-2.72,7.43-5.63,10.95-8.69,3.96-3.49,7.84-7.06,11.44-10.92C142.39,112.13,140.85,111.28,139.41,110.28Z"/></svg></div>
+    <p>Your code is tied to your name and works for one cap.</p>
+    <form class="codebox" id="codeForm" autocomplete="off">
+      <label><span class="lbl">Your code</span><input id="code" name="code" placeholder="xxxx-xxxx" required></label>
+      <button class="btn" id="codeBtn" type="submit">Unlock</button>
+    </form>
+    <div class="msg" id="codeMsg" role="status"></div>
   </div>
 </section>
 
 <style>
-#build{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:calc(100vh - 61px)}
-.stage{background:var(--tint,#eee);padding:28px 20px;display:flex;flex-direction:column;gap:18px;transition:background .3s}
-@media(min-width:861px){.stage{position:sticky;top:0;height:100vh;align-self:start}}
-.stage .big{flex:1;display:grid;place-items:center}
-.stage .big svg{width:100%;max-width:640px;height:auto}
-.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:520px;margin:0 auto;width:100%}
-.views button{background:var(--bg);border:2px solid transparent;border-radius:12px;padding:6px 6px 4px;font-size:14px;font-weight:600}
-.views button[aria-pressed=true]{border-color:var(--ink)}
-.views svg{width:100%;height:auto;display:block}
-.panel{padding:28px 24px 40px;display:flex;flex-direction:column;gap:26px;max-width:620px}
-.panel h2{font-size:clamp(28px,3.4vw,38px)}
-.price{font-size:17px;color:var(--mute)}
-.price b{color:var(--ink)}
-.grp h3{font-size:17px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
-.grp h3 span{font-weight:400;color:var(--mute)}
-.sw{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.sw button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,0,0,.18);position:relative;padding:0}
-.sw button[aria-checked=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
-.grp.spot{border-top:1px solid var(--line);padding-top:18px}
-.grp.spot.on h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc);display:inline-block;margin-right:8px;align-self:center;flex:none}
-.grp.spot h3 em{font-style:normal;margin-right:auto}
-.tone{font-size:14px;color:var(--mute);margin-top:6px;min-height:1.2em}
-@media(max-width:860px){#build{grid-template-columns:1fr}.stage{position:sticky;top:0;z-index:2;padding:12px 16px}.stage .big svg{max-height:34vh}.views{max-width:360px}.views button{font-size:13px}}
+#build{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:calc(var(--line)*2);padding:0 var(--edge)}
+.stage{display:flex;flex-direction:column;gap:var(--line);background:var(--band);padding:var(--line)}
+@media(min-width:861px){.stage{position:sticky;top:var(--line);align-self:start;height:calc(100vh - var(--line)*2)}}
+.stage .big{display:grid;place-items:center;min-height:0}
+.stage .big svg{width:100%;max-width:640px;height:auto;max-height:calc(100vh - 380px)}
+.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:var(--line);max-width:400px;width:100%;margin:0 auto}
+.views button{background:none;color:inherit;border:0;border-bottom:var(--rule) solid transparent;padding:0 0 6px;color:var(--mute)}
+.views button[aria-pressed=true]{border-bottom-color:var(--ink);color:var(--ink)}
+.views svg{width:100%;height:auto;display:block;margin-bottom:4px}
+.panel{padding-bottom:calc(var(--line)*3)}
+.panel h2{color:var(--acc);line-height:1.15;margin-bottom:calc(var(--line)/2)}
+.intro{margin-bottom:calc(var(--line)*1.5)}
+.price{color:var(--mute);max-width:26em}
+.price b{font-weight:400;color:var(--ink)}
+#priceTag{color:var(--acc)} /* matches CREATE YOUR COLORWAY */
+.entry{display:grid;grid-template-columns:2.2em minmax(0,1fr);border-top:var(--rule) solid var(--hair);padding:calc(var(--line)*.6) 0 calc(var(--line)*.8)}
+.entry .no{color:var(--mute);padding-top:1px}
+.entry.on .no,.entry.on h3 .k{color:var(--acc)} /* current number and its label turn red together */
+.entry h3{font-size:var(--t-text);display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.entry h3 .k::before{content:"( "}.entry h3 .k::after{content:" )"}
+.entry h3 span:not(.k){color:var(--mute);font-size:var(--t-small)}
+.sw{display:flex;flex-direction:column;gap:6px;margin-top:calc(var(--line)/2)}
+.swrow{display:flex;flex-wrap:wrap;gap:6px} /* one color family per row */
+.sw button{width:40px;height:40px;border-radius:0;border:var(--rule) solid rgba(0,0,0,.14);padding:0}
+.sw button[aria-checked=true]{outline:var(--rule) solid var(--ink);outline-offset:3px}
+.entry h3 .val{text-align:right}
+.tone{display:block;font-size:var(--t-small);color:var(--acc);line-height:1.3;margin-top:2px} /* tone-on-tone note, under the thread name */
+.next{margin-top:var(--line);border-top:var(--rule) solid var(--acc);padding-top:var(--line)}
+@media(max-width:860px){#build{grid-template-columns:1fr}.stage{position:sticky;top:0;z-index:2;padding-top:8px;gap:8px;border-bottom:var(--rule) solid var(--hair)}.stage .big svg{max-height:30vh}.views{max-width:300px;gap:12px}.views svg{display:none}}
 </style>
 <section id="build" hidden>
   <div class="stage" id="stage">
@@ -94,44 +150,41 @@ header.top .wrap{display:flex;justify-content:space-between;align-items:center;g
     <div class="views" id="views"></div>
   </div>
   <div class="panel">
-    <div>
+    <div class="intro">
       <h2 id="hello">Create your colorway</h2>
-      <p class="price">A generic unstructured dad cap with three embroideries. <b id="priceTag">$45</b>. Orders are placed periodically and irregularly.</p>
+      <p class="price">A generic unstructured dad cap with three direct embroideries (supplied by a 'meh' Etsy vendor). Web swatches are approximations to true fabric and thread colors. <b id="priceTag">$45</b></p>
     </div>
-    <div class="grp"><h3>Cap color <span id="capName"></span></h3><div class="sw" id="capSw" role="radiogroup" aria-label="Cap color"></div></div>
+    <div class="entry" id="capEntry"><span class="no">1</span><div><h3><span class="k">cap</span> <span id="capName"></span></h3><div class="sw" id="capSw" role="radiogroup" aria-label="Cap color"></div></div></div>
     <div id="spots"></div>
-    <button class="btn" id="toDetails" type="button">Next: your details</button>
+    <div class="next"><button class="btn" id="toDetails" type="button">Next: order details</button></div>
   </div>
 </section>
 
 <style>
-#details .wrap{max-width:720px;padding-block:36px 60px}
-#details h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
-.sum{display:flex;gap:16px;align-items:center;background:var(--field);border-radius:14px;padding:14px;margin:18px 0 26px}
-.sum svg{width:140px;flex:none;height:auto}
-.sum ul{list-style:none;margin:0;padding:0;font-size:15px}
-.sum li i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;border:1px solid rgba(0,0,0,.2);vertical-align:-1px}
-form.f{display:grid;gap:18px}
-.f label{display:grid;gap:6px;font-weight:600;font-size:15px}
-.f label small{font-weight:400;color:var(--mute)}
-.f input,.f textarea{font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:400}
-.f fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
-.f legend{font-weight:600;font-size:15px;margin-bottom:6px}
-.radio{display:flex!important;grid-template-columns:none!important;align-items:center;gap:10px!important;font-weight:400!important;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
-.radio input{width:20px;height:20px;accent-color:var(--acc)}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.ghost{background:none;border:1px solid var(--line);border-radius:10px;padding:12px 18px;min-height:48px}
-@media(max-width:520px){.sum{flex-direction:column;align-items:flex-start}}
+#details h2,#done h2{line-height:1.15;margin-bottom:calc(var(--line)/2)}
+#details .t,#done .t{max-width:30em;padding-bottom:calc(var(--line)*3)}
+.sum{display:grid;grid-template-columns:150px minmax(0,1fr);gap:var(--line);align-items:center;border-block:var(--rule) solid var(--hair);padding-block:var(--line);margin-block:var(--line) calc(var(--line)*1.5)}
+.sum svg{width:100%;height:auto}
+.sum ul{list-style:none;margin:0;padding:0;font-size:var(--t-small)}
+.sum li i{display:inline-block;width:.75em;height:.75em;margin-right:8px;border:var(--rule) solid rgba(0,0,0,.18);vertical-align:-.05em}
+form.f{display:grid;gap:var(--line)}
+.f label{display:grid;gap:2px}
+.f label small{font-size:var(--t-small);color:var(--mute)}
+.f input,.f textarea{font-size:var(--t-text);padding:4px 0;border:0;border-bottom:var(--rule) solid var(--ink);border-radius:0;background:none;resize:vertical}
+.row{display:flex;gap:var(--line);flex-wrap:wrap;align-items:center;margin-top:calc(var(--line)/2)}
+.ghost{background:none;border:0;padding:0;min-height:44px;font-size:var(--t-small);color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:520px){.sum{grid-template-columns:110px minmax(0,1fr)}}
 </style>
-<section id="details" hidden>
-  <div class="wrap">
+<section id="details" class="page grid" hidden>
+  <div class="m"><span class="tag">order details</span></div>
+  <div class="t">
     <h2>Almost done</h2>
     <p class="price" id="asWho"></p>
     <div class="sum" id="sum1"></div>
     <form class="f" id="orderForm" novalidate>
-      <label>Contact email <small>You'll receive an email when the cap arrives</small><input id="contact" type="email" required autocomplete="email"></label>
-      <label>Your Venmo handle <small>You'll receive a payment request when the cap arrives</small><input id="venmo" required placeholder="@your-name" autocomplete="off"></label>
-      <label>Anything else? <small>Optional</small><textarea id="notes" rows="2"></textarea></label>
+      <label><span>Contact email</span><small>You'll receive an email when the cap arrives</small><input id="contact" type="email" required autocomplete="email"></label>
+      <label><span>Your Venmo handle</span><small>You'll receive a payment request when the cap arrives</small><input id="venmo" required placeholder="@your-name" autocomplete="off"></label>
+      <label><span>Anything else?</span><small>Optional</small><textarea id="notes" rows="2"></textarea></label>
       <div class="row"><button class="btn" id="placeBtn" type="submit">Place order · $45</button><button class="ghost" id="back" type="button">Back to design</button></div>
       <div class="msg err" id="orderMsg" role="status"></div>
     </form>
@@ -139,51 +192,68 @@ form.f{display:grid;gap:18px}
 </section>
 
 <style>
-#done{background:var(--tint,#eee)}
-#done .wrap{max-width:720px;padding-block:48px 64px}
-#done h2{font-size:clamp(34px,5vw,52px)}
-#done p{font-size:17px;max-width:52ch}
-#done .sum{background:var(--bg)}
+#done p{max-width:26em}
 </style>
-<section id="done" hidden>
-  <div class="wrap">
+<section id="done" class="page grid" hidden>
+  <div class="m"><span class="tag">received</span></div>
+  <div class="t">
     <h2 id="doneH">Order in.</h2>
     <div class="sum" id="sum2"></div>
     <p id="doneP"></p>
-    <p class="price">Your code has now been used.</p>
+    <p class="price" style="margin-top:var(--line)">Your code has now been used.</p>
   </div>
 </section>
 
+<style>
+footer.colophon{margin-top:calc(var(--line)*3);padding-block:var(--line) calc(var(--line)*2);font-size:var(--t-small);color:var(--mute)}
+footer.colophon .t{border-top:var(--rule) solid var(--acc);padding-top:calc(var(--line)/2);max-width:30em}
+</style>
+<footer class="colophon page grid">
+  <div class="m"></div>
+  <p class="t"><span class="orn" aria-hidden="true">✼</span><span class="sc">Alf Eds.</span> Production orders are placed periodically and irregularly.</p>
+</footer>
+
+<style>
+/* Type roles. Caslon does everything, buttons included (small caps). Geist appears only in the index marks (the 1-4 numbers) and the code field. */
+/* Small caps: the one recipe, used everywhere. Change it here (or --t-sc / --track up top). */
+.sc,.k,.lbl,.who,.views button,.f label>span:first-child,.panel h2,#details h2,#done h2,.entry h3 .k,.btn,#priceTag,.tag{font-family:var(--serif);font-variant-caps:normal;text-transform:uppercase;letter-spacing:var(--track);font-size:var(--t-sc);font-weight:400}
+.codebox input{font-family:var(--sans);text-transform:uppercase;letter-spacing:var(--track-sans)} /* the code field: Geist, in capitals */
+.btn{padding:12px 18px}
+#priceTag{font-size:14px} /* price: bigger than the other small caps; try 18px */
+.entry .no{font-family:var(--sans);font-size:16px;font-weight:400;padding-top:0}
+.entry h3{align-items:baseline}
+.demo{font-family:var(--serif)}
+</style>
 <script>
 {
 // ======= EDIT THESE =======
-const ENDPOINT = "https://script.google.com/macros/s/AKfycbwMxs1lHncYkPsgpYz5XKeSgfS-SJ1kmHNrNPdGpDPrDHqmLWxbgV6oDfiQ-XK-y_33/exec"; // paste your Google Apps Script web app URL here. Empty = preview mode.
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbwMxs1lHncYkPsgpYz5XKeSgfS-SJ1kmHNrNPdGpDPrDHqmLWxbgV6oDfiQ-XK-y_33/exec"; // const ENDPOINT = "https://script.google.com/macros/s/AKfycbwMxs1lHncYkPsgpYz5XKeSgfS-SJ1kmHNrNPdGpDPrDHqmLWxbgV6oDfiQ-XK-y_33/exec";
 const SITE = { name: "Alf Eds. — WNY Cap", owner: "Alf Eds.", price: 45 };
-// From the Etsy seller's color charts
-const CAPS = [
-  {name:"White",hex:"#f4f4f2"}, {name:"Black",hex:"#1e1d1f"}, {name:"Charcoal",hex:"#5c5550"}, {name:"Dark denim",hex:"#3f5878"},
-  {name:"Light denim",hex:"#7d9db5"}, {name:"Royal",hex:"#263a8a"}, {name:"Forest",hex:"#22573c"}, {name:"Olive",hex:"#4d4637"},
-  {name:"Khaki",hex:"#c4ad8c"}, {name:"Stone",hex:"#cfc3ae"}, {name:"Navy",hex:"#15232e"}, {name:"Maroon",hex:"#6b1c2e"},
-  {name:"Pumpkin",hex:"#b4552c"}, {name:"Red",hex:"#d4141f"}, {name:"Pink",hex:"#e8a5ab"}
+// From the Etsy seller's color charts (seller's names), one family per row, light to dark
+const CAP_ROWS = [
+  [{name:"Black",hex:"#1e1d1f"}, {name:"White",hex:"#f4f4f2"}, {name:"Stone",hex:"#cfc3ae"}, {name:"Khaki",hex:"#c4ad8c"}, {name:"Charcoal",hex:"#5c5550"}], // neutrals (Black first so it is never missed)
+  [{name:"Light denim",hex:"#7d9db5"}, {name:"Dark denim",hex:"#3f5878"}, {name:"Royal",hex:"#263a8a"}, {name:"Navy",hex:"#15232e"}], // blues
+  [{name:"Olive",hex:"#4d4637"}, {name:"Forest",hex:"#22573c"}], // greens
+  [{name:"Pink",hex:"#e8a5ab"}, {name:"Pumpkin",hex:"#b4552c"}, {name:"Red",hex:"#d4141f"}, {name:"Maroon",hex:"#6b1c2e"}], // reds
 ];
-const THREADS = [
-  {name:"White",hex:"#f6f6f6"}, {name:"Snow white",hex:"#f1edee"}, {name:"Salmon pink",hex:"#fdbdbd"}, {name:"Yellow",hex:"#f8c025"},
-  {name:"Light brown",hex:"#a99179"}, {name:"Lime green",hex:"#45be03"}, {name:"Lilac",hex:"#8a70a3"}, {name:"Dark fuchsia",hex:"#d32753"},
-  {name:"Silver",hex:"#c7c7c7"}, {name:"Blue",hex:"#3463b9"}, {name:"Flesh pink",hex:"#f8d2c9"}, {name:"Orange",hex:"#ff8a00"},
-  {name:"Brass",hex:"#ccae52"}, {name:"Mint green",hex:"#54d16d"}, {name:"Purple",hex:"#5f407b"}, {name:"Light lilac",hex:"#f79fcb"},
-  {name:"Light blue",hex:"#37dae5"}, {name:"Cornflower blue",hex:"#6d7db3"}, {name:"Pink",hex:"#f392aa"}, {name:"Deep gold",hex:"#e8911f"},
-  {name:"Fresh green",hex:"#bfdb6f"}, {name:"Moss green",hex:"#6e9328"}, {name:"Magenta",hex:"#72427a"}, {name:"Pewter",hex:"#857f90"},
-  {name:"Sky blue",hex:"#069eb8"}, {name:"Electric blue",hex:"#01709f"}, {name:"Deep rose",hex:"#dc5677"}, {name:"Tangerine",hex:"#f25e24"},
-  {name:"Cream brown",hex:"#f6f9b4"}, {name:"Emerald green",hex:"#336b3e"}, {name:"Linen",hex:"#eddec3"}, {name:"Dark grey",hex:"#605d65"},
-  {name:"Prussian blue",hex:"#282969"}, {name:"Red",hex:"#ef191f"}, {name:"Vermilion",hex:"#f8361c"}, {name:"Clay brown",hex:"#963a09"},
-  {name:"Dark brown",hex:"#423232"}, {name:"Teal green",hex:"#3a5e56"}, {name:"Beige",hex:"#d6c9ad"}, {name:"Black",hex:"#070e18"}
+const CAPS = CAP_ROWS.flat();
+const THREAD_ROWS = [
+  [{name:"Black",hex:"#070e18"}, {name:"White",hex:"#f6f6f6"}, {name:"Snow white",hex:"#f1edee"}, {name:"Silver",hex:"#c7c7c7"}, {name:"Pewter",hex:"#857f90"}, {name:"Dark grey",hex:"#605d65"}], // whites and greys (Black first so it is never missed)
+  [{name:"Linen",hex:"#eddec3"}, {name:"Beige",hex:"#d6c9ad"}, {name:"Light brown",hex:"#a99179"}, {name:"Clay brown",hex:"#963a09"}, {name:"Dark brown",hex:"#423232"}], // browns
+  [{name:"Cream brown",hex:"#f6f9b4"}, {name:"Yellow",hex:"#f8c025"}, {name:"Brass",hex:"#ccae52"}, {name:"Deep gold",hex:"#e8911f"}], // yellows
+  [{name:"Orange",hex:"#ff8a00"}, {name:"Tangerine",hex:"#f25e24"}, {name:"Vermilion",hex:"#f8361c"}, {name:"Red",hex:"#ef191f"}], // oranges and reds
+  [{name:"Flesh pink",hex:"#f8d2c9"}, {name:"Salmon pink",hex:"#fdbdbd"}, {name:"Pink",hex:"#f392aa"}, {name:"Light lilac",hex:"#f79fcb"}, {name:"Deep rose",hex:"#dc5677"}, {name:"Dark fuchsia",hex:"#d32753"}], // pinks
+  [{name:"Lilac",hex:"#8a70a3"}, {name:"Magenta",hex:"#72427a"}, {name:"Purple",hex:"#5f407b"}], // purples
+  [{name:"Light blue",hex:"#37dae5"}, {name:"Sky blue",hex:"#069eb8"}, {name:"Cornflower blue",hex:"#6d7db3"}, {name:"Electric blue",hex:"#01709f"}, {name:"Blue",hex:"#3463b9"}, {name:"Prussian blue",hex:"#282969"}], // blues
+  [{name:"Fresh green",hex:"#bfdb6f"}, {name:"Lime green",hex:"#45be03"}, {name:"Mint green",hex:"#54d16d"}, {name:"Moss green",hex:"#6e9328"}, {name:"Emerald green",hex:"#336b3e"}, {name:"Teal green",hex:"#3a5e56"}], // greens
 ];
+const THREADS = THREAD_ROWS.flat();
 // The cap drawings live in ART below (exported from Illustrator). Key colors:
 // cap #FF00FF, front #00FF00, left #00FFFF, right #FFFF00.
 const SPOTS = [
-  {id:"front",label:"Front",view:"front"},
-  {id:"left",label:"Left side",view:"left"},
-  {id:"right",label:"Right side",view:"right"}
+  {id:"front",label:"Front embroidery color",view:"front"},
+  {id:"left",label:"Left embroidery color",view:"left"},
+  {id:"right",label:"Right embroidery color",view:"right"}
 ];
 // ==========================
 
@@ -192,15 +262,15 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const capBy = n => CAPS.find(c => c.name === n) || CAPS[0];
 const thrBy = n => THREADS.find(c => c.name === n) || THREADS[0];
 const DEMO = !ENDPOINT;
-let st = {cap:"Black", front:"Red", left:"White", right:"White", view:"front"};
+let st = {cap:"Black", front:"Red", left:"White", right:"White", view:"front", active:"front"}; // active: which entry is lit red
 let who = {code:"", name:""};
 
 try { const d = JSON.parse(localStorage.getItem("hatorder.v1") || "null"); if (d) Object.assign(st, d.st || {}), Object.assign(who, d.who || {}); } catch (e) {}
 if (!CAPS.some(c => c.name === st.cap)) st.cap = "Black";
 for (const k of ["front","left","right"]) if (!THREADS.some(c => c.name === st[k])) st[k] = k === "front" ? "Red" : "White";
+if (!["cap","front","left","right"].includes(st.active)) st.active = st.view;
 const save = () => { try { localStorage.setItem("hatorder.v1", JSON.stringify({st, who})); } catch (e) {} };
 
-$("#brand").textContent = SITE.name;
 document.title = SITE.name + " · order";
 $("#priceTag").textContent = "$" + SITE.price;
 $("#placeBtn").textContent = "Place order · $" + SITE.price;
@@ -243,16 +313,17 @@ function capSVG(view, s) {
     .replace(/id="([^"]+)"/g, `id="$1-${u}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-${u})`);
   return `<svg viewBox="${a.vb}" role="img" aria-label="${label}" style="${vars}">${inner}</svg>`;
 }
-function sw(list, current, label) {
-  return list.map(c => `<button type="button" role="radio" aria-checked="${c.name === current}" aria-label="${label} ${esc(c.name)}" title="${esc(c.name)}" data-v="${esc(c.name)}" style="background:${c.hex}"></button>`).join("");
+function sw(rows, current, label) { // one row per color family
+  return rows.map(row => `<div class="swrow">` + row.map(c => `<button type="button" role="radio" aria-checked="${c.name === current}" aria-label="${label} ${esc(c.name)}" title="${esc(c.name)}" data-v="${esc(c.name)}" style="background:${c.hex}"></button>`).join("") + `</div>`).join("");
 }
 function renderControls() {
-  $("#capSw").innerHTML = sw(CAPS, st.cap, "Cap");
+  $("#capSw").innerHTML = sw(CAP_ROWS, st.cap, "Cap");
   $("#capName").textContent = st.cap;
-  $("#spots").innerHTML = SPOTS.map(p => `<div class="grp spot${st.view === p.view ? " on" : ""}" data-spot="${p.id}">
-    <h3><em>${esc(p.label)} embroidery</em><span>${esc(st[p.id])} thread</span></h3>
-    <div class="sw" role="radiogroup" aria-label="${esc(p.label)} thread">${sw(THREADS, st[p.id], p.label + " thread")}</div>
-    <div class="tone">${st.cap === st[p.id] ? "Same as the cap, so this one will be tone-on-tone." : ""}</div></div>`).join("");
+  $("#capEntry").classList.toggle("on", st.active === "cap");
+  $("#spots").innerHTML = SPOTS.map((p, i) => `<div class="entry spot${st.active === p.id ? " on" : ""}" data-spot="${p.id}">
+    <span class="no">${i + 2}</span><div>
+    <h3><span class="k">${esc(p.label.toLowerCase())}</span> <span class="val">${esc(st[p.id])} thread${st.cap === st[p.id] ? `<small class="tone">Same as the cap: tone-on-tone</small>` : ""}</span></h3>
+    <div class="sw" role="radiogroup" aria-label="${esc(p.label)} thread">${sw(THREAD_ROWS, st[p.id], p.label + " thread")}</div></div></div>`).join("");
 }
 function tint() {
   const hex = capBy(st.cap).hex, bg = getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [255,255,255];
@@ -288,7 +359,6 @@ async function call(payload) {
 }
 const norm = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 
-$("#gateArt").innerHTML = capSVG("front", st);
 tint();
 
 $("#codeForm").addEventListener("submit", async e => {
@@ -319,16 +389,17 @@ function unlock() {
     save(); renderAll(); show("build");
 }
 
-$("#capSw").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st.cap = b.dataset.v; renderAll(); } });
+$("#capEntry").addEventListener("click", e => { const b = e.target.closest("button"); st.active = "cap"; if (b) st.cap = b.dataset.v; renderAll(); });
 $("#spots").addEventListener("click", e => {
   const b = e.target.closest("button"), g = e.target.closest(".spot");
   if (!g) return;
   const spot = g.dataset.spot;
   st.view = SPOTS.find(p => p.id === spot).view;
+  st.active = spot;
   if (b) st[spot] = b.dataset.v;
   renderAll();
 });
-$("#views").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st.view = b.dataset.view; renderAll(); } });
+$("#views").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st.view = b.dataset.view; st.active = SPOTS.find(p => p.view === st.view).id; renderAll(); } });
 
 $("#toDetails").addEventListener("click", () => {
   $("#asWho").textContent = `Ordering as ${who.name}. One cap, $${SITE.price}.`;
