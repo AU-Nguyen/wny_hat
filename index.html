@@ -192,7 +192,6 @@ form.f{display:grid;gap:calc(var(--line)*1.5)} /* air */
   <div class="m"><span class="tag">order details</span></div>
   <div class="t">
     <h2>Almost done</h2>
-    <p class="price" id="asWho"></p>
     <div class="sum" id="sum1"></div>
     <form class="f" id="orderForm" novalidate>
       <label><span>Contact email</span><small>You'll receive an email when the cap arrives</small><input id="contact" type="email" required autocomplete="email"></label>
@@ -206,11 +205,12 @@ form.f{display:grid;gap:calc(var(--line)*1.5)} /* air */
 
 <style>
 #done p{max-width:26em}
+#details h2,#done h2{font-size:var(--t-text)} /* "Almost done" and "Order in." match: mixed case, 18px */
 </style>
 <section id="done" class="page grid" hidden>
   <div class="m"><span class="tag">order received</span></div>
   <div class="t">
-    <h2 id="doneH">Order in.</h2>
+    <h2 id="doneH">All done.</h2>
     <div class="sum" id="sum2"></div>
     <p id="doneP"></p>
     <p class="price" style="margin-top:var(--line)">Your code has now been used. Thanks for repping.</p>
@@ -252,7 +252,7 @@ footer.colophon .t{border-top:var(--rule) solid var(--acc);padding-top:calc(var(
 <style>
 /* Type roles. Caslon does everything, buttons included (small caps). Geist appears only in the index marks (the 1-4 numbers) and the code field. */
 /* Small caps: the one recipe, used everywhere. Change it here (or --t-sc / --track up top). */
-.sc,.k,.lbl,.views button,.f label>span:first-child,.panel h2,#details h2,#done h2,#proof h2,.entry h3 .k,.btn,#priceTag,.tag{font-family:var(--serif);font-variant-caps:normal;text-transform:uppercase;letter-spacing:var(--track);font-size:var(--t-sc);font-weight:400}
+.sc,.k,.lbl,.views button,.f label>span:first-child,.panel h2,#proof h2,.entry h3 .k,.btn,#priceTag,.tag{font-family:var(--serif);font-variant-caps:normal;text-transform:uppercase;letter-spacing:var(--track);font-size:var(--t-sc);font-weight:400}
 .codebox input{font-family:var(--sans);text-transform:uppercase;letter-spacing:var(--track-sans)} /* the code field: Geist, in capitals */
 .btn{padding:12px 18px}
 #priceTag{font-size:14px} /* price: bigger than the other small caps; try 18px */
@@ -458,7 +458,6 @@ $(".panel").addEventListener("mouseout", e => {
 });
 
 $("#toDetails").addEventListener("click", () => {
-  $("#asWho").textContent = `Ordering as ${who.name}. One cap, $${SITE.price}.`;
   $("#sum1").innerHTML = summary();
   show("details");
 });
