@@ -129,10 +129,10 @@ form.f{display:grid;gap:18px}
     <p class="price" id="asWho"></p>
     <div class="sum" id="sum1"></div>
     <form class="f" id="orderForm" novalidate>
-      <label>Contact email <small>You'll receive an email when the cap arrives</small><input id="contact" required autocomplete="email"></label>
+      <label>Contact email <small>You'll receive an email when the cap arrives</small><input id="contact" type="email" required autocomplete="email"></label>
       <label>Your Venmo handle <small>You'll receive a payment request when the cap arrives</small><input id="venmo" required placeholder="@your-name" autocomplete="off"></label>
       <label>Anything else? <small>Optional</small><textarea id="notes" rows="2"></textarea></label>
-      <div class="row"><button class="btn" id="placeBtn" type="submit">Place order · $40</button><button class="ghost" id="back" type="button">Back to design</button></div>
+      <div class="row"><button class="btn" id="placeBtn" type="submit">Place order · $45</button><button class="ghost" id="back" type="button">Back to design</button></div>
       <div class="msg err" id="orderMsg" role="status"></div>
     </form>
   </div>
@@ -158,7 +158,7 @@ form.f{display:grid;gap:18px}
 {
 // ======= EDIT THESE =======
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbwMxs1lHncYkPsgpYz5XKeSgfS-SJ1kmHNrNPdGpDPrDHqmLWxbgV6oDfiQ-XK-y_33/exec"; // paste your Google Apps Script web app URL here. Empty = preview mode.
-const SITE = { name: "Alf Eds. — WNY Cap", owner: "Alf Eds.", price: 40 };
+const SITE = { name: "Alf Eds. — WNY Cap", owner: "Alf Eds.", price: 45 };
 // From the Etsy seller's color charts
 const CAPS = [
   {name:"White",hex:"#f4f4f2"}, {name:"Black",hex:"#1e1d1f"}, {name:"Charcoal",hex:"#5c5550"}, {name:"Dark denim",hex:"#3f5878"},
@@ -305,8 +305,8 @@ $("#codeForm").addEventListener("submit", async e => {
     } else {
       msg.className = "msg err";
       msg.textContent = res.error === "used"
-        ? `That code has already been used for an order. If that wasn't you, text ${SITE.owner}.`
-        : "That code doesn't match one of mine. Check for typos, or ask me for yours.";
+        ? "That code has already been used for an order."
+        : "That code isn't valid. Check it for typos.";
     }
   } catch (err) {
     msg.className = "msg err"; msg.textContent = "Couldn't reach the order desk. Try again in a minute.";
@@ -315,10 +315,8 @@ $("#codeForm").addEventListener("submit", async e => {
 });
 
 function unlock() {
-  const first = String(who.name).split(" ")[0];
   $("#who").textContent = "Ordering as " + who.name;
-  $("#hello").textContent = `Hi ${first}, design your cap`;
-  save(); renderAll(); show("build");
+    save(); renderAll(); show("build");
 }
 
 $("#capSw").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st.cap = b.dataset.v; renderAll(); } });
@@ -348,19 +346,18 @@ $("#orderForm").addEventListener("submit", async e => {
     notes: $("#notes").value.trim()
   };
   msg.textContent = "";
-  if (!o.contact) { msg.textContent = "Add an email or phone number."; $("#contact").focus(); return; }
+  if (!o.contact) { msg.textContent = "Add your email."; $("#contact").focus(); return; }
   if (!o.venmo) { msg.textContent = "Add your Venmo handle."; $("#venmo").focus(); return; }
   b.disabled = true; b.textContent = "Sending…";
   try {
     const res = await call({action:"order", code: who.code, order: o});
     if (res.ok) {
       $("#sum2").innerHTML = summary();
-      $("#doneH").textContent = `Order in. Thank you, ${String(who.name).split(" ")[0]}!`;
-      $("#doneP").textContent = `I'll order your cap and send a Venmo request to ${o.venmo} for $${SITE.price}. I order caps in batches, so it may take a little while; I'll reach you at ${o.contact} when yours is ready.`;
+            $("#doneP").textContent = `You'll get an email at ${o.contact} when your cap arrives, along with a Venmo request to ${o.venmo} for $${SITE.price}.`;
       try { localStorage.removeItem("hatorder.v1"); } catch (err) {}
       show("done");
     } else {
-      msg.textContent = res.error === "used" ? "This code was already used for an order." : "Something went wrong with your code. Text me and I'll sort it out.";
+      msg.textContent = res.error === "used" ? "This code was already used for an order." : "Something went wrong with your code.";
     }
   } catch (err) {
     msg.textContent = "Couldn't reach the order desk. Your design is saved; try again in a minute.";
