@@ -58,7 +58,7 @@ button{cursor:pointer}
 
 <style>
 .demo{font-size:var(--t-small);color:var(--err);padding:calc(var(--line)/2) var(--edge) 0}
-header.top{padding-block:var(--line) calc(var(--line)*2)}
+header.top{padding-block:var(--line) calc(var(--line)*3)} /* air: taller header zone */
 header.top .logo{height:30px;width:auto;display:block;color:var(--ink)}
 .who{color:var(--acc);font-size:var(--t-small);align-self:end}
 @media(max-width:720px){.who{margin-top:10px}} /* phones: keep "Ordering as" off the wordmark */
@@ -127,11 +127,11 @@ body:has(#gate:not([hidden])) footer.colophon .t{margin:0 auto;text-align:center
 .views svg{width:100%;height:auto;display:block;margin-bottom:4px}
 .panel{padding-bottom:calc(var(--line)*3)}
 .panel h2{color:var(--acc);line-height:1.15;margin-bottom:calc(var(--line)/2)}
-.intro{margin-bottom:calc(var(--line)*1.5)}
+.intro{margin-bottom:calc(var(--line)*2.5)} /* air */
 .price{color:var(--mute);max-width:26em}
 .price b{font-weight:400;color:var(--ink)}
 #priceTag{color:var(--acc)} /* matches CREATE YOUR COLORWAY */
-.entry{display:grid;grid-template-columns:2.2em minmax(0,1fr);border-top:var(--rule) solid var(--hair);padding:calc(var(--line)*.6) 0 calc(var(--line)*.8)}
+.entry{display:grid;grid-template-columns:2.2em minmax(0,1fr);border-top:var(--rule) solid var(--hair);padding:var(--line) 0 calc(var(--line)*1.5)} /* hairline between sections, with more air around it */
 .entry .no{color:var(--mute);padding-top:1px}
 .entry.on .no,.entry.on h3 .k{color:var(--acc)} /* current number and its label turn red together */
 .entry h3{font-size:var(--t-text);display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:12px;row-gap:2px;align-items:baseline}
@@ -150,7 +150,7 @@ body:has(#gate:not([hidden])) footer.colophon .t{margin:0 auto;text-align:center
   .views button:hover{color:var(--ink)}
   .ghost:hover{color:var(--acc)}
 }
-.next{margin-top:var(--line);border-top:var(--rule) solid var(--acc);padding-top:var(--line)}
+.next{margin-top:0;border-top:var(--rule) solid var(--acc);padding-top:var(--line)}
 @media(max-width:860px){#build{grid-template-columns:1fr}.stage{position:sticky;top:0;z-index:2;padding-top:8px;gap:8px;border-bottom:var(--rule) solid var(--hair)}.stage .big svg{max-height:30vh}.views{max-width:300px;gap:12px}.views svg{display:none}}
 </style>
 <section id="build" hidden>
@@ -170,14 +170,14 @@ body:has(#gate:not([hidden])) footer.colophon .t{margin:0 auto;text-align:center
 </section>
 
 <style>
-#details h2,#done h2{line-height:1.15;margin-bottom:calc(var(--line)/2)}
+#details h2,#done h2{line-height:1.15;margin-bottom:var(--line)}
 #details .t,#done .t{max-width:30em;padding-bottom:calc(var(--line)*3)}
-.sum{display:grid;grid-template-columns:150px minmax(0,1fr);gap:var(--line);align-items:center;border-block:var(--rule) solid var(--hair);padding-block:var(--line);margin-block:var(--line) calc(var(--line)*1.5)}
+.sum{display:grid;grid-template-columns:150px minmax(0,1fr);gap:var(--line);align-items:center;margin-block:calc(var(--line)*2) calc(var(--line)*2.5)} /* air: no hairlines */
 .sum svg{width:100%;height:auto}
 .sum ul{list-style:none;margin:0;padding:0;font-size:var(--t-small)}
 .sum li{display:grid;grid-template-columns:auto 1fr;column-gap:8px} /* swatch hangs; text wraps under itself */
 .sum li i{display:block;width:.75em;height:.75em;margin-top:.35em;border:var(--rule) solid rgba(0,0,0,.18)}
-form.f{display:grid;gap:var(--line)}
+form.f{display:grid;gap:calc(var(--line)*1.5)} /* air */
 .f label{display:grid;gap:2px}
 .f label small{font-size:var(--t-small);color:var(--mute)}
 .f input,.f textarea{font-size:var(--t-text);padding:4px 0;border:0;border-bottom:var(--rule) solid var(--ink);border-radius:0;background:none;resize:vertical}
