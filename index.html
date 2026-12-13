@@ -215,6 +215,29 @@ form.f{display:grid;gap:calc(var(--line)*1.5)} /* air */
 </section>
 
 <style>
+/* Order proof: open the site with ?proof=1&cap=…&front=…&left=…&right=… (the Sheet's "Proof" link builds this) */
+#proof .t{max-width:none}
+.proofviews{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.4fr);gap:calc(var(--line)*1.5);align-items:end;margin-block:calc(var(--line)*1.5)}
+.proofviews figure{margin:0}
+.proofviews svg{width:100%;height:auto;display:block}
+.proofviews figcaption{margin-top:calc(var(--line)/2);font-size:var(--t-small)}
+.prooflist{list-style:none;margin:0 0 calc(var(--line)*1.5);padding:0;font-size:var(--t-small)}
+.prooflist li{display:grid;grid-template-columns:auto 1fr;column-gap:8px}
+.prooflist i{display:block;width:.75em;height:.75em;margin-top:.35em;border:var(--rule) solid rgba(0,0,0,.18)}
+@media(max-width:720px){.proofviews{grid-template-columns:1fr;max-width:420px}}
+@media print{.demo,header.top,footer.colophon,#proofPng{display:none!important}}
+</style>
+<section id="proof" class="page grid" hidden>
+  <div class="m"><span class="tag">order proof</span></div>
+  <div class="t">
+    <h2 id="proofWho">Order proof</h2>
+    <div class="proofviews" id="proofViews"></div>
+    <ul class="prooflist" id="proofList"></ul>
+    <div class="row"><button class="btn" id="proofPng" type="button">Download PNG</button></div>
+  </div>
+</section>
+
+<style>
 footer.colophon{margin-top:calc(var(--line)*3);padding-block:var(--line) calc(var(--line)*2);font-size:var(--t-small);color:var(--mute)}
 footer.colophon .t{border-top:var(--rule) solid var(--acc);padding-top:calc(var(--line)/2);max-width:30em}
 </style>
@@ -226,7 +249,7 @@ footer.colophon .t{border-top:var(--rule) solid var(--acc);padding-top:calc(var(
 <style>
 /* Type roles. Caslon does everything, buttons included (small caps). Geist appears only in the index marks (the 1-4 numbers) and the code field. */
 /* Small caps: the one recipe, used everywhere. Change it here (or --t-sc / --track up top). */
-.sc,.k,.lbl,.views button,.f label>span:first-child,.panel h2,#details h2,#done h2,.entry h3 .k,.btn,#priceTag,.tag{font-family:var(--serif);font-variant-caps:normal;text-transform:uppercase;letter-spacing:var(--track);font-size:var(--t-sc);font-weight:400}
+.sc,.k,.lbl,.views button,.f label>span:first-child,.panel h2,#details h2,#done h2,#proof h2,.entry h3 .k,.btn,#priceTag,.tag{font-family:var(--serif);font-variant-caps:normal;text-transform:uppercase;letter-spacing:var(--track);font-size:var(--t-sc);font-weight:400}
 .codebox input{font-family:var(--sans);text-transform:uppercase;letter-spacing:var(--track-sans)} /* the code field: Geist, in capitals */
 .btn{padding:12px 18px}
 #priceTag{font-size:14px} /* price: bigger than the other small caps; try 18px */
@@ -272,6 +295,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const capBy = n => CAPS.find(c => c.name === n) || CAPS[0];
 const thrBy = n => THREADS.find(c => c.name === n) || THREADS[0];
 const DEMO = !ENDPOINT;
+const Q = new URLSearchParams(location.search), PROOF = Q.has("proof");
 let st = {cap:"Black", front:"Red", left:"White", right:"White", view:"front", active:"front"}; // active: which entry is lit red
 let who = {code:"", name:""};
 
@@ -464,7 +488,65 @@ $("#orderForm").addEventListener("submit", async e => {
   b.disabled = false; b.textContent = "Place order · $" + SITE.price;
 });
 
-if (who.code && !DEMO) { /* returning visitor: re-check their code silently */
+
+// ======= Order proof (for the vendor) =======
+// Shows the three views of one order, with color names, and can save them as one PNG.
+function proofState() {
+  const g = k => Q.get(k) || "";
+  return {cap: g("cap"), front: g("front"), left: g("left"), right: g("right"), name: g("name"), view: "front"};
+}
+function renderProof() {
+  const ps = proofState();
+  for (const s of ["gate","build","details","done"]) $("#" + s).hidden = true;
+  $("#proof").hidden = false;
+  $("#who").textContent = "";
+  $("#proofWho").textContent = ps.name ? "Order proof · " + ps.name : "Order proof";
+  document.title = SITE.name + " · proof" + (ps.name ? " · " + ps.name : "");
+  const cap = v => v === "front" ? "Front: " + ps.front + " thread" : v === "left" ? "Left: " + ps.left + " thread" : "Right: " + ps.right + " thread";
+  $("#proofViews").innerHTML = ["left","front","right"].map(v => `<figure>${capSVG(v, ps)}<figcaption>${esc(cap(v))}</figcaption></figure>`).join("");
+  const known = (list, n) => list.some(c => c.name === n);
+  const li = (k, n, list, unit) => `<li><i style="background:${known(list, n) ? (list === CAPS ? capBy(n) : thrBy(n)).hex : "transparent"}"></i>${esc(k)}: ${esc(n || "?")}${unit}${known(list, n) ? "" : " (not in the color list)"}</li>`;
+  $("#proofList").innerHTML = li("Cap", ps.cap, CAPS, "") + li("Front", ps.front, THREADS, " thread") + li("Left", ps.left, THREADS, " thread") + li("Right", ps.right, THREADS, " thread");
+  $("#proofPng").onclick = () => proofPNG(ps);
+}
+async function proofPNG(ps) {
+  const b = $("#proofPng"); b.disabled = true; b.textContent = "Making PNG…";
+  try {
+    await document.fonts.ready;
+    const H = 520, gap = 70, pad = 80, views = ["left","front","right"];
+    const hex = {"--c-cap": capBy(ps.cap).hex, "--c-front": thrBy(ps.front).hex, "--c-left": thrBy(ps.left).hex, "--c-right": thrBy(ps.right).hex};
+    const imgs = await Promise.all(views.map(async v => {
+      const [, , vw, vh] = ART[v].vb.split(" ").map(Number), w = Math.round(H * vw / vh);
+      let svg = capSVG(v, ps).replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${H}" `);
+      for (const k in hex) svg = svg.split(`var(${k})`).join(hex[k]);
+      const img = new Image(), url = URL.createObjectURL(new Blob([svg], {type: "image/svg+xml"}));
+      img.src = url; await img.decode(); URL.revokeObjectURL(url);
+      return {img, w};
+    }));
+    const W = pad * 2 + imgs.reduce((a, o) => a + o.w, 0) + gap * 2, Ht = pad + 70 + H + 140 + pad;
+    const c = document.createElement("canvas"); c.width = W; c.height = Ht;
+    const x = c.getContext("2d");
+    x.fillStyle = "#ffffff"; x.fillRect(0, 0, W, Ht);
+    const serif = '"Libre Caslon Text", Georgia, serif';
+    x.fillStyle = "#1b1a18"; x.font = `34px ${serif}`; x.textBaseline = "alphabetic";
+    x.fillText((SITE.owner || "") + "  ·  " + (ps.name || "order") + "  ·  Cap: " + ps.cap, pad, pad + 30);
+    let cx = pad;
+    imgs.forEach((o, i) => {
+      x.drawImage(o.img, cx, pad + 70, o.w, H);
+      const v = views[i], t = v === "front" ? "Front: " + ps.front : v === "left" ? "Left: " + ps.left : "Right: " + ps.right;
+      x.font = `28px ${serif}`; x.fillText(t + " thread", cx, pad + 70 + H + 60);
+      cx += o.w + gap;
+    });
+    const a = document.createElement("a");
+    a.href = c.toDataURL("image/png");
+    a.download = ("cap-order-" + (ps.name || "proof")).replace(/[^A-Za-z0-9 _.-]/g, "").replace(/\s+/g, "-") + ".png";
+    document.body.appendChild(a); a.click(); a.remove();
+  } catch (err) { alert("Couldn't make the PNG in this browser. Take a screenshot instead."); }
+  b.disabled = false; b.textContent = "Download PNG";
+}
+
+if (PROOF) renderProof();
+else if (who.code && !DEMO) { /* returning visitor: re-check their code silently */
   call({action:"verify", code: who.code}).then(r => { if (r.ok) unlock(); }).catch(() => {});
 }
 }
